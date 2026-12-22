@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="action_open_jugador" model="ir.actions.act_window">
+        <field name="name">Jugadores</field>
+        <field name="res_model">jugador</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_open_franquicia" model="ir.actions.act_window">
+        <field name="name">Franquicias</field>
+        <field name="res_model">franquicia</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_principal_baloncesto" name="Baloncesto"/>
+    <menuitem id="menu_horizontal_baloncesto" name="Mis modelos" parent="menu_principal_baloncesto"/>
+    <menuitem id="menu_vertical_jugador" name="Jugadores" parent="menu_horizontal_baloncesto" action="action_open_jugador"/>
+    <menuitem id="menu_vertical_franquicia" name="Franquicias" parent="menu_horizontal_baloncesto" action="action_open_franquicia"/>
+</odoo>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <record id="view_presupuesto_form" model="ir.ui.view">
+        <field name="name">Vista formulario de presupuesto de peliculas</field>
+        <field name="model">presupuesto</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Aprobar" type="object" name="aprobar_presupuesto" class="oe_highlight" invisible="state =='cancelado' or state=='aprobado'"/>
+                    <button string="Cancelar" type="object" name="cancelar_presupuesto" class="oe_highlight" invisible="state =='cancelado'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="borrador,aprobado"/>
+                    <button string="Popup" type="action" name="%(action_open_update_wizard)d" invisible="state != 'aprobado'" groups="peliculas.group_pelicula_administrador"/>
+
+                </header>
+                <div class="alert alert-info" role="alert" style="margin-bottom: 0" invisible="dsc_clasificacion==False">
+                    <field name="dsc_clasificacion" readonly="1" force_save="1"/>
+
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="bg-danger" invisible="active" />
+                    <div class="oe_title">
+                        <div class="o_row">
+                            <field name="active" invisible="1"/>
+                            <h1 style="display:flex">
+                                <field name="name" placeholder="Nombre de la pelicula" required="1" default_focus="1"/>
+                                <field name="puntuacion" widget="percentpie" style="padding-left:10px" class="oe_inline" />
+                            </h1>
+                        </div>
+                    </div>
+                    <div class="o_row" style="display:flex">
+                        <field name="clasificacion" />
+                        <span class ="fa fa-circle" invisible="not clasificacion and not fch_estreno" style="font-size:8px;padding:5px 5px;"/>
+                        <field name="fch_estreno" />
+                        <field name="fch_aprobado"/>
+                        <field name="num_presupuesto" readonly="1"/>
+                    </div>
+                    <div class="o_row">
+                        <field name="generos_id" widget="many2many_tags" style="display:flex;"/>
+                    </div>
+                    <group string="Datos principales" style="margin-top: -10px;">
+                        <field name="vista_general" placeholder="Vista general" readonly="state != 'borrador'"/>
+                        <group>
+                            <field name="director_id" domain="[('category_id', 'in', [categoria_director_id])]"
+                                options="{'no_create': True, 'no_open': True}"/>
+                            <field name="categoria_director_id" invisible="1"/>
+                            <field name="link_trailer" widget="url"/>
+                        </group>
+                        <group>
+                            <field name="es_libro" widget="boolean_toggle"/>
+                            <field name="libro" filename="libro_filename" invisible="not es_libro"/>
+                            <field name="libro_filename" invisible="1"/>
+                        </group>
+                    </group>
+                    <separator string="Detalles"/>
+                    <notebook>
+                        <page string="Presupuesto">
+                            <group>
+                                <group>
+                                    <field name="num_presupuesto" readonly="1"/>
+                                    <field name="fch_creacion"/>
+                                    <field name="fch_aprobado"/>
+                                </group>
+                                <group>
+                                    <field name="currency_id"/>
+                                </group>
+                            </group>
+                            <field name="detalle_ids">
+                                <list editable="bottom">
+                                    <control>
+                                        <create name="add_product_control" string="Agregar recurso"/>
+                                    </control>
+                                    <field name="imagen" widget="image" options="{'size': [80, 50]}" optional="show"/>
+                                    <field name="name" />
+                                    <field name="descripcion" />
+                                    <field name="contacto_id"/>
+                                    <field name="cantidad"/>
+                                    <field name="precio"/>
+                                    <field name="importe" readonly="1" force_save="1"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </list>
+                            </field>
+                            <group col="6" class="mt-2 mt-md-0">
+                                <group colspan="4">
+                                    <field name="terminos" nolabel="1" placeholder="Terminos y condiciones..."/>
+                                </group>
+                                <group class="oe_subtotal_footer oe_right" colspan="2">
+                                    <field name="base" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="impuestos"/>
+                                    <div class="oe_subtotal_footer_separator oe_line o_td_label">
+                                        <label for="total"/>
+                                    </div>
+                                    <field name="total" nolabel="1" class="oe_subtotal_footer_separator"
+                                           widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Otra informacion">
+                            <group>
+                                <field name="actor_ids" domain="[('category_id', 'in', [categoria_actor_id])]"
+                                       options="{'no_create': True, 'no_open':True}"
+                                        widget="many2many_tags"/>
+                                <field name="categoria_actor_id" invisible="1"/>
+                                <field name="opinion" />
+                            </group>
+
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_presupuesto_list" model="ir.ui.view">
+        <field name="name">presupuesto.list</field>
+        <field name="model">presupuesto</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="state"/>
+                <field name="clasificacion"/>
+            </list>
+        </field>
+
+    </record>
+    <record id="view_presupuesto_kanban" model="ir.ui.view">
+        <field name="name">Vista kanban</field>
+        <field name="model">presupuesto</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="id"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <img t-att-src="kanban_image('presupuesto', 'image_128', record.id.raw_value)"
+                                     class="o_image_64_contain"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                    [<field name="clasificacion" />]
+                                    <div>
+                                        <field name="generos_id" />
+                                    </div>
+                                    <div>
+                                        <field name="total" widget="monetary" options="{'currency_field': 'currency_id', 'field:digits':True}"/>
+                                    </div>
+                                </strong>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

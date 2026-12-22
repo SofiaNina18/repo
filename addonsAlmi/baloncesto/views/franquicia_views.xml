@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <!-- Vista lista -->
+    <record id="view_franquicia_list" model="ir.ui.view">
+        <field name="name">Vista lista de franquicias</field>
+        <field name="model">franquicia</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="ciudad"/>
+                <field name="estadio"/>
+                <field name="presupuesto"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista formulario -->
+    <record id="view_franquicia_form" model="ir.ui.view">
+        <field name="name">Vista formulario de franquicias</field>
+        <field name="model">franquicia</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="escudo" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <field name="active" invisible="1"/>
+                        <h1>
+                            <field name="name" placeholder="Nombre de la franquicia" default_focus="1"/>
+                        </h1>
+                    </div>
+                    <group string="Datos principales">
+                        <group>
+                            <field name="ciudad"/>
+                            <field name="estadio"/>
+                        </group>
+                        <group>
+                            <field name="presupuesto"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Jugadores">
+                            <field name="jugador_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="apellido1"/>
+                                    <field name="posicion"/>
+                                    <field name="lesionado"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
